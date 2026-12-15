@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, Link, useNavigate, useLocation } from 'react-router'
+import { Routes, Route, Navigate, Link, NavLink, useNavigate, useLocation } from 'react-router'   // CHANGED: + NavLink
 import ProjectDetailPage from './pages/ProjectDetailPage'
 import LoginPage from './pages/LoginPage'
 import ProjectsPage from './pages/ProjectsPage'
@@ -19,6 +19,13 @@ function App() {
     navigate("/login")
   }
 
+  // NEW: the style for nav links, depending on whether their page is open
+  function navClass({ isActive }: { isActive: boolean }) {
+    return isActive
+      ? "font-semibold text-blue-600"
+      : "text-gray-600 hover:text-blue-600"
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header bar */}
@@ -31,9 +38,10 @@ function App() {
           <nav className="flex flex-wrap items-center gap-4 text-sm">
             {loggedIn ? (
               <>
-                <Link to="/projects" className="text-gray-600 hover:text-blue-600">Projects</Link>
-                <Link to="/my-issues" className="text-gray-600 hover:text-blue-600">My issues</Link>
-                {isAdmin && <Link to="/admin" className="text-gray-600 hover:text-blue-600">Admin</Link>}
+                {/* CHANGED: NavLink instead of Link */}
+                <NavLink to="/projects" className={navClass}>Projects</NavLink>
+                <NavLink to="/my-issues" className={navClass}>My issues</NavLink>
+                {isAdmin && <NavLink to="/admin" className={navClass}>Admin</NavLink>}
                 <button
                   onClick={handleLogout}
                   className="rounded border border-gray-300 px-3 py-1 text-gray-700 hover:bg-gray-100"
