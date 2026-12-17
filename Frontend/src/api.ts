@@ -66,6 +66,12 @@ export function getCurrentUserRole(): string | null {
   return data["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"]
 }
 
+export function getCurrentUserName(): string | null {
+  const data = getTokenData()
+  if (!data) return null
+  return data["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"]
+}
+
 export function isLoggedIn(): boolean {
   const data = getTokenData()
   if (!data) return false
@@ -266,7 +272,7 @@ export async function createIssue(
   return await response.json()
 }
 
-// NEW: the one function that sends a full issue update (PUT)
+// The one function that sends a full issue update (PUT)
 export async function updateIssue(issue: IssueDetails): Promise<void> {
   const token = localStorage.getItem("token")
 
