@@ -2,7 +2,7 @@
 
 Ett system för att hantera projekt, uppgifter (issues) och kommentarer, med inloggning och rollbaserad behörighet.
 
-> **Status:** Under utveckling. Backend-API:t och frontenden är klara. Tester, Docker och CI/CD är nästa steg.
+> **Status:** Under utveckling. Backend-API:t och frontenden är klara, och frontenden har fått en modern design. Tester, Docker och CI/CD är nästa steg.
 
 ## 🎯 Syfte
 
@@ -23,6 +23,13 @@ Jag bygger IssuePortal för att lära mig hela kedjan i ett riktigt system, steg
 | Autentisering | JWT, rollbaserad behörighet (User / Developer / Admin) |
 | Frontend | React, TypeScript, Vite, Tailwind CSS, React Router |
 
+## 📸 Skärmbilder
+
+<!-- Lägg till skärmbilder här, t.ex.:
+![Projektvy](Documentation/screenshots/project.png)
+![Issue-vy](Documentation/screenshots/issue.png)
+-->
+
 ## ✨ Funktioner
 
 - Registrering och inloggning med JWT
@@ -31,19 +38,27 @@ Jag bygger IssuePortal för att lära mig hela kedjan i ett riktigt system, steg
 - Kommentarer på issues
 - Behörighet per projekt: man ser bara projekt man är medlem i
 - Databas med migrationer (PostgreSQL och EF Core)
+- Validering av indata, med tydliga felmeddelanden (400 istället för 500)
 
 ### I webbappen
 
 - Registrera konto, logga in och logga ut
 - Se sina projekt och skapa nya
 - Projektvy med medlemmar och issues, och formulär för nya issues
-- Issue-vy med kommentarer, statusändring, prioritet och "tilldela mig"
+- Issue-vy med kommentarer, status, prioritet och "tilldela mig", där den tilldelade personen visas med namn
 - "Mina issues": alla issues som är tilldelade en själv
 - Adminsida för att ändra användares roller
 - Admin kan lägga till medlemmar i projekt och ta bort issues
 - Knappar visas bara för den som har behörighet att använda dem
 - Automatisk utloggning när token har gått ut
 - Tydliga meddelanden vid laddning och fel, t.ex. när servern inte går att nå
+
+### Design
+
+- Enhetlig design med kort, skuggor och en sidhuvud med logga
+- Färgade märken (badges) för status och prioritet, som återanvändbara komponenter
+- Den aktiva sidan markeras i menyn, och inloggad användare visas i sidhuvudet
+- Initialer i cirklar som avatarer för medlemmar, kommentarer och användare
 
 ### Roller
 
@@ -71,7 +86,7 @@ Jag bygger IssuePortal för att lära mig hela kedjan i ett riktigt system, steg
 ### Backend: sista finputsen
 - [x] Validering vid registrering (lösenordslängd, e-postformat)
 - [x] Tydligt felmeddelande när en användare med kommentarer tas bort
-- [ ] Uppdatera `.http`-filen med exempel som använder token
+- [x] Uppdatera `.http`-filen med exempel som använder token
 
 ### Frontend (React + TypeScript + Tailwind)
 - [x] Grundsetup med Vite, routing och en API-klient som skickar med token
@@ -80,6 +95,7 @@ Jag bygger IssuePortal för att lära mig hela kedjan i ett riktigt system, steg
 - [x] Issue-detalj med kommentarer och statusändring
 - [x] "Mina issues"
 - [x] Adminsidor för användare, roller och projektmedlemmar
+- [x] Modern design med kort, badges och återanvändbara komponenter
 - [ ] Anpassad layout för mobil
 - [ ] Arkivering av projekt (istället för att ta bort dem)
 
@@ -143,13 +159,15 @@ npm run dev
 
 > **Obs:** Använd `localhost`, inte `127.0.0.1`. Backendens CORS tillåter bara `http://localhost:5173`.
 
-### Testa API:t i Swagger
+### Testa API:t
 
-Öppna <http://localhost:5126/swagger> och:
+**I Swagger:** öppna <http://localhost:5126/swagger> och:
 
 1. Registrera en användare med `POST /api/auth/register`.
 2. Logga in med `POST /api/auth/login` och kopiera token.
 3. Klicka på **Authorize** och klistra in token.
+
+**I VS Code:** öppna `Backend/IssuePortal.Api/IssuePortal.Api.http` med tillägget [REST Client](https://marketplace.visualstudio.com/items?itemName=humao.rest-client). Kör inloggningen först, så används token automatiskt i resten av anropen.
 
 ### Skapa den första admin-användaren
 
@@ -166,6 +184,7 @@ Logga sedan ut och in igen, så att din token får den nya rollen. Därefter kan
 - **Projekt kan inte tas bort från webbappen.** Att ta bort ett projekt raderar också alla dess issues, kommentarer och medlemskap (cascade delete). Det är riskabelt i ett riktigt team, så istället är arkivering planerad.
 - **Säkerheten ligger i backenden.** Frontenden döljer knappar som användaren inte får använda, men det är backenden som faktiskt skyddar datan (401/403).
 - **Rollen ligger i token.** En ändrad roll gäller först efter att användaren loggat in igen.
+- **Kontrollera först, agera sedan.** En användare med kommentarer kan inte tas bort (databasens regel `Restrict`), så backenden kontrollerar detta först och svarar med ett tydligt 400 istället för att låta databasen krascha med 500.
 
 ## 📚 Dokumentation
 
