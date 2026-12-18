@@ -9,13 +9,16 @@ import {
   getCurrentUserId,
   getCurrentUserRole,
   deleteIssue,
+  getProjectMembers,     // NEW
   type IssueDetails,
+  type ProjectMember,    // NEW
 } from '../api'
-import { StatusBadge, PriorityBadge } from '../components/Badges'   // NEW
+import { StatusBadge, PriorityBadge } from '../components/Badges'
 
 function IssueDetailPage() {
   const { id } = useParams()
   const [issue, setIssue] = useState<IssueDetails | null>(null)
+  const [members, setMembers] = useState<ProjectMember[]>([])   // NEW
   const [error, setError] = useState("")
 
   const [content, setContent] = useState("")
@@ -32,7 +35,12 @@ function IssueDetailPage() {
     if (!id) return
 
     getIssue(id)
-      .then(data => setIssue(data))
+      .then(data => {
+        setIssue(data)
+        // NEW: once we know which project the issue is in, load its members
+        return getProjectMembers(data.projectId)
+      })
+      .then(data => setMembers(data))
       .catch(() => setError("Could not load the issue."))
   }, [id])
 
@@ -108,9 +116,12 @@ function IssueDetailPage() {
 
   const assignedToMe = issue.assignedUserId === myId
 
+  // NEW: look up the assignee's name among the project's members
+  const assignee = members.find(m => m.userId === issue.assignedUserId)
+  const assigneeName = assignee?.userName ?? `User #${issue.assignedUserId}`
+
   return (
     <div>
-      {/* Back link, title and badges */}
       <Link to={`/projects/${issue.projectId}`} className="text-sm text-blue-600 hover:underline">
         ← Back to project
       </Link>
@@ -120,13 +131,10 @@ function IssueDetailPage() {
         <PriorityBadge priority={issue.priority} />
       </div>
 
-      {/* Two columns on big screens */}
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
 
-        {/* LEFT: description + comments */}
         <div className="flex flex-col gap-6 lg:col-span-2">
 
-          {/* Description card */}
           <section className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-gray-500">Description</h2>
             <p className="mt-2 whitespace-pre-wrap text-gray-800">
@@ -134,7 +142,6 @@ function IssueDetailPage() {
             </p>
           </section>
 
-          {/* Comments */}
           <section>
             <h2 className="text-lg font-semibold text-gray-900">
               Comments <span className="text-gray-500">({issue.comments.length})</span>
@@ -161,7 +168,6 @@ function IssueDetailPage() {
               </ul>
             )}
 
-            {/* Comment form card */}
             <form
               onSubmit={handleSubmit}
               className="mt-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
@@ -186,12 +192,10 @@ function IssueDetailPage() {
           </section>
         </div>
 
-        {/* RIGHT: details sidebar */}
         <aside className="h-fit rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
           <h2 className="text-lg font-semibold text-gray-900">Details</h2>
 
           <dl className="mt-4 flex flex-col gap-4 text-sm">
-            {/* Status */}
             <div>
               <dt className="text-gray-500">Status</dt>
               <dd className="mt-1">
@@ -211,7 +215,6 @@ function IssueDetailPage() {
               </dd>
             </div>
 
-            {/* Priority */}
             <div>
               <dt className="text-gray-500">Priority</dt>
               <dd className="mt-1">
@@ -231,15 +234,21 @@ function IssueDetailPage() {
               </dd>
             </div>
 
-            {/* Assignee */}
+            {/* CHANGED: shows the assignee's name, with a letter circle */}
             <div>
               <dt className="text-gray-500">Assignee</dt>
               <dd className="mt-1 text-gray-900">
-                {assignedToMe
-                  ? "You"
-                  : issue.assignedUserId === null
-                    ? "Nobody yet"
-                    : `User #${issue.assignedUserId}`}
+                {issue.assignedUserId === null ? (
+                  <span className="text-gray-500">Nobody yet</span>
+                ) : (
+                  <span className="flex items-center gap-2">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-800">
+                      {assigneeName.charAt(0).toUpperCase()}
+                    </span>
+                    {assigneeName}
+                    {assignedToMe && <span className="text-gray-500">(you)</span>}
+                  </span>
+                )}
               </dd>
               {canEdit && (
                 <button
@@ -254,7 +263,6 @@ function IssueDetailPage() {
 
           {updateError && <p className="mt-4 text-sm text-red-600">{updateError}</p>}
 
-          {/* Danger zone, admins only */}
           {isAdmin && (
             <div className="mt-5 border-t border-gray-200 pt-4">
               <button
